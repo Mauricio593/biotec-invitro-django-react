@@ -1,0 +1,203 @@
+/* === LAYOUT GENERAL === */
+
+.app-layout {
+  display: flex;
+  height: 100vh;
+  background: rgb(244, 245, 247);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === SIDEBAR === */
+
+.sidebar {
+  width: 250px;
+  background: rgb(78, 226, 64);
+  color: white;
+  padding: 20px;
+  box-shadow: 4px 0px 12px rgba(7, 6, 6, 0.2);
+}
+
+.sidebar h2 {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px 10px;
+  margin-bottom: 8px;
+  color: #09174bff;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover {
+  background: #17203a;
+  color: rgb(235, 227, 227);
+}
+
+/* === NAVBAR === */
+
+.navbar {
+  height: 60px;
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: 2px solid rgb(248, 241, 248);
+}
+
+.page-container {
+  padding: 20px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+/* tablas estilo "sql" */
+.sql-table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+  padding: 10px;
+}
+
+.sql-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Courier New", monospace;
+  color: #2e8bb6;
+}
+
+.sql-table thead th {
+  text-align: left;
+  padding: 10px 12px;
+  background: rgba(0, 234, 255, 0.12);
+  color: #001f26;
+  border-bottom: 2px solid rgba(0,234,255,0.18);
+}
+
+.sql-table tbody td {
+  padding: 1px 2px;
+  border-bottom: 10px solid rgba(2, 24, 26, 0.06);
+  color: #061f70f6;
+}
+
+.sql-table tbody tr:hover {
+  background: rgba(122, 167, 113, 0.04);
+}
+
+/* pequeños estilos para el formulario (si no los tienes ya) */
+.form-card { background: rgba(218, 29, 29, 0.03); padding: 20px; border-radius: 12px; border: 1px solid rgba(0,234,255,0.06); }
+.form-label { color: #d89503; font-weight: 600; margin-bottom: 6px; display:block; }
+.form-input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(0,234,255,0.06); background: #0d1220; color: #fff; margin-bottom: 10px; }
+.section-title { color: #500202; font-weight: 700; margin-bottom: 10px; font-size: 1.05rem; }
+.mini-card { padding: 12px; background: rgba(238, 64, 64, 0.02); border-radius: 10px; margin-bottom: 12px; border: 1px solid rgba(0,234,255,0.04); }
+.btn-primary { background: #189622; color: #0a2557; padding: 10px 14px; border-radius: 8px; border: none; cursor: pointer; font-weight:700; }
+.btn-secondary { background: #51ee5e; color: #1f2797; padding: 1px 1px; border-radius: 1px; border: 2px solid rgba(0,234,255,0.06); cursor:pointer; }
+.full { width: 100%; }
+.page-title { font-size: 1.6rem; margin-bottom: 1px; color:#012327; font-weight:800; }
+
+
+
+/* contenedor */
+.vf-container {
+  max-width: 1100px;
+  margin: 22px auto;
+  padding: 18px;
+  font-family: "Poppins", Arial, sans-serif;
+  color: #0b0c0c;
+  background: linear-gradient(180deg,#f0f0f1 0%, #f3f3f3 100%);
+  border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
+
+/* títulos */
+.vf-title {
+  margin: 0 0 12px 0;
+  color: #000e0f;
+  font-size: 50px;
+  font-weight: 700;
+}
+
+/* mensaje */
+.vf-message {
+  background: rgba(178, 223, 17, 0.952);
+  color: #0d0d0e;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* controles */
+.vf-controls {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.vf-btn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vf-btn-add { background: #06b6d4; color: #021014; }
+.vf-btn-save { background: #10b981; color: white; }
+.vf-btn-edit { background: #0ea5e9; color: #001218; }
+.vf-btn-delete { background: #ef4444; color: white; }
+.vf-btn-cancel { background: #5c8aca; color: white; }
+
+/* tabla */
+.vf-table-wrapper { overflow-x:auto; margin-top: 80px; }
+.vf-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+.vf-table thead th {
+  background: rgba(232, 237, 238, 0.932);
+  color: #101111;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(71, 6, 223, 0.945);
+}
+.vf-table tbody td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(11, 82, 235, 0.03);
+  vertical-align: middle;
+}
+
+/* inputs dentro de celdas */
+.vf-table input[type="number"],
+.vf-table input[type="text"],
+.vf-table select,
+.vf-table input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(12, 9, 9, 0.918);
+  background: rgba(13, 76, 170, 0.863);
+  color: #111111;
+}
+
+/* acciones */
+.vf-actions { display:flex; gap:8px; }
+
+/* help text */
+.vf-help { color: #080e11; font-size: 20px; }
+
+/* responsive */
+@media (max-width: 900px) {
+  .vf-table { min-width: 700px; }
+}

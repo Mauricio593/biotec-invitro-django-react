@@ -1,0 +1,113 @@
+/* ===== LAYOUT GENERAL ===== */
+body {
+  background: #c0d6ec;
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  color: #1e293b;
+}
+
+/* ===== CONTENEDOR GENERAL ===== */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar-futuristic {
+  width: 230px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 20px;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1e40af;
+}
+
+/* Botones del menú */
+.nav-btn,
+.logout-btn {
+  width: 100%;
+  padding: 12px;
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 12px 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  transition: 0.25s;
+  border: 1px solid #e2e8f0;
+}
+
+.nav-btn:hover {
+  background: #dbeafe;
+  border-color: #9ffd93;
+  transform: translateX(4px);
+}
+
+.logout-btn:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  transform: translateX(4px);
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* ===== CONTENIDO ===== */
+.home-content {
+  margin-left: 260px;
+  padding: 20px;
+  width: 100%;
+}
+
+.neon-glow {
+  color: #2b11c0;
+}
+
+/* ===== TARJETAS ===== */
+.card {
+  background: #ffffff;
+  padding: 2px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  transition: 0.25s;
+  box-shadow: 0 1px 4px rgba(58, 18, 236, 0.774);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  background: #f8fafc;
+}
+
+/* GRID DE TARJETAS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+/* ===== PANEL DEL GRÁFICO ===== */
+.glass-panel {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
