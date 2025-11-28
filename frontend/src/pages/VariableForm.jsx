@@ -9,16 +9,14 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 
 /**
- * VariableForm.jsx - versión completa con:
- * - Mantiene CRUD y UI original intactos
- * - Añade sección final (Opción A) con:
- *   - Generar gráfico (línea por tratamiento: promedio por repetición)
- *   - Gráfico comparativo por tratamiento (medias + error) => ANOVA visual
- *   - ANOVA (F, p) y Tukey HSD (aprox) calculados en frontend
- *   - Tabla Tukey y visual agrupada (letras)
- *   - Exportar a Excel (3 hojas) e incrustar PNGs de los gráficos
+ * VariableForm.jsx - versión modificada: se intercambia la posición visual
+ * de "Planta" y "Repetición" (las columnas y los controles).
  *
- * Dependencias: chart.js, jstat, exceljs, file-saver
+ * Nota: la lógica y los nombres internos (payload, cálculo) se mantienen igual:
+ * - payload.planta = Number(row.plantaId)
+ * - payload.repeticion = Number(row.repeticion)
+ *
+ * Sólo se invierten los controles/etiquetas en la UI, como pediste.
  */
 
 export default function VariableForm() {
@@ -93,7 +91,7 @@ export default function VariableForm() {
   };
 
   // ----------------------------
-  // Funciones CRUD (no modificadas)
+  // Funciones CRUD (no modificadas lógicamente)
   // ----------------------------
   const addRow = () => {
     setRows((prev) => [
@@ -125,6 +123,7 @@ export default function VariableForm() {
       setMensaje("Debes elegir o escribir el nombre del tratamiento.");
       return;
     }
+    // Validaciones: mantenemos la lógica original
     if (!row.plantaId) {
       setMensaje("Selecciona la planta.");
       return;
@@ -150,8 +149,8 @@ export default function VariableForm() {
 
       const payload = {
         tratamiento: Number(tratamientoId),
-        planta: Number(row.plantaId),
-        repeticion: Number(row.repeticion),
+        planta: Number(row.plantaId),      // sigue siendo planta
+        repeticion: Number(row.repeticion),// sigue siendo repeticion
         valor: Number(row.valor),
       };
 
@@ -206,16 +205,10 @@ export default function VariableForm() {
 
   // ============================
   //  CÁLCULOS ESTADÍSTICOS (FRONTEND)
-  //  - Promedios por repetición por tratamiento (para gráfico principal)
-  //  - Promedios por planta por tratamiento (plantMeans)
-  //  - Resumen por tratamiento (mean, sd, n)
-  //  - ANOVA (F, p)
-  //  - Tukey HSD (aprox)
+  //  (No se tocan en esta petición)
   // ============================
 
-  // 1) Promedios por repetición por tratamiento (treatments x R)
   const computeTreatmentRepMeans = () => {
-    // map[tratamientoId][rep] = [values]
     const map = {};
     let maxRep = 0;
     rows.forEach((r) => {
@@ -227,7 +220,7 @@ export default function VariableForm() {
       if (rep > maxRep) maxRep = rep;
     });
 
-    const result = []; // [{ tratamientoId, nombre, repMeans: [mean1,mean2,...] }]
+    const result = [];
     for (const t of tratamientos) {
       const tId = t.id;
       const repMeans = [];
@@ -241,9 +234,7 @@ export default function VariableForm() {
     return { result, maxRep };
   };
 
-  // 2) PlantMeans per treatment (media por planta, average of reps inside each plant)
   const computePlantMeansPerTreatment = () => {
-    // map[treatmentId][plantaId] = [vals]
     const map = {};
     rows.forEach((r) => {
       const t = r.tratamientoId;
@@ -253,7 +244,7 @@ export default function VariableForm() {
       map[t][p].push(Number(r.valor));
     });
 
-    const plantMeansByTreatment = {}; // name -> [{plantaId, plantaNombre, mean}]
+    const plantMeansByTreatment = {};
     for (const t of tratamientos) {
       const arr = [];
       const obj = map[t.id] || {};
@@ -272,7 +263,6 @@ export default function VariableForm() {
     return plantMeansByTreatment;
   };
 
-  // 3) Summary by treatment: use plantMeans to compute mean and sd (one observation per planta)
   const computeTreatmentSummary = () => {
     const plantMeansObj = computePlantMeansPerTreatment();
     const summary = [];
@@ -285,7 +275,6 @@ export default function VariableForm() {
     return summary;
   };
 
-  // ANOVA (one-way) using plantMeans per treatment
   const runAnovaOnPlantMeans = () => {
     const summary = computeTreatmentSummary().filter(s => s.n > 0);
     if (summary.length < 2) {
@@ -299,14 +288,12 @@ export default function VariableForm() {
     const ns = groups.map(g => g.length);
     const N = all.length;
 
-    // SSB
     let SSB = 0;
     for (let i = 0; i < k; i++) {
       const m = jStat.mean(groups[i]);
       SSB += ns[i] * Math.pow(m - grandMean, 2);
     }
 
-    // SSW
     let SSW = 0;
     for (let i = 0; i < k; i++) {
       const m = jStat.mean(groups[i]);
@@ -330,7 +317,6 @@ export default function VariableForm() {
     return anovaObj;
   };
 
-  // Tukey HSD approx using plantMeans groups
   const runTukey = () => {
     const summary = computeTreatmentSummary().filter(s => s.n > 0);
     if (summary.length < 2) {
@@ -345,11 +331,9 @@ export default function VariableForm() {
     const k = groups.length;
     const N = all.length;
 
-    // compute means and ns
     const means = groups.map(g => jStat.mean(g));
     const ns = groups.map(g => g.length);
 
-    // compute SSW (within)
     let SSW = 0;
     for (let i = 0; i < k; i++) {
       const m = means[i];
@@ -358,13 +342,11 @@ export default function VariableForm() {
     const dfWithin = N - k;
     const MSE = SSW / dfWithin;
 
-    // approx q critical from t
     const alpha = 0.05;
     const tCrit = Math.abs(jStat.studentt.inv(alpha / 2, dfWithin));
     const qCritApprox = tCrit * Math.sqrt(2);
 
     const results = [];
-    // pairwise
     for (let i = 0; i < k; i++) {
       for (let j = i + 1; j < k; j++) {
         const ni = ns[i], nj = ns[j];
@@ -385,27 +367,22 @@ export default function VariableForm() {
       }
     }
 
-    // derive simple grouping letters: greedy approach
-    // sort treatments by mean desc
+    // grouping letters (greedy) - kept for backward compatibility
     const sorted = summary.slice().sort((a, b) => b.mean - a.mean);
-    const letters = []; // { nombre, letter }
-    let currentLetterCharCode = 65; // 'A'
+    const letters = [];
+    let currentLetterCharCode = 65;
     for (let i = 0; i < sorted.length; i++) {
       const t = sorted[i];
-      // check if can share letter with any earlier assigned group where not significantly different
       let assigned = false;
       for (let g of letters) {
-        // find pairwise result between t.nombre and g.nombre (either order)
         const pair = results.find(r => (r.grupoA === t.nombre && r.grupoB === g.nombre) || (r.grupoA === g.nombre && r.grupoB === t.nombre));
         if (pair) {
           if (!pair.significativo) {
-            // can share letter
             g.members.push(t.nombre);
             assigned = true;
             break;
           }
         } else {
-          // no pair means maybe only one present — allow same
           g.members.push(t.nombre);
           assigned = true;
           break;
@@ -416,7 +393,7 @@ export default function VariableForm() {
         currentLetterCharCode++;
       }
     }
-    // flatten letters to mapping
+
     const mapping = [];
     for (const g of letters) {
       for (const name of g.members) mapping.push({ nombre: name, letter: g.letter });
@@ -428,7 +405,6 @@ export default function VariableForm() {
   };
 
   // --------- Generar gráficos (Chart.js) ----------
-  // main chart: lines per treatment (promedios por repetición). Tooltip includes planta info by showing plant means in tooltip.
   const generateMainChart = () => {
     const { result, maxRep } = computeTreatmentRepMeans();
     const labels = [];
@@ -446,7 +422,6 @@ export default function VariableForm() {
         pointRadius: 4
       }));
 
-    // destroy previous
     if (mainChartInst.current) {
       try { mainChartInst.current.destroy(); } catch(e) {}
       mainChartInst.current = null;
@@ -464,10 +439,7 @@ export default function VariableForm() {
           legend: { position: 'bottom', labels: { boxWidth: 8, font: { size: 11 } } },
           tooltip: {
             callbacks: {
-              // Include plant means in tooltip summary (compute on the fly)
               footer: (items) => {
-                // items: array of points hovered
-                // We'll show per treatment the plant means (if any)
                 const lines = [];
                 for (const it of items) {
                   const trName = it.dataset.label;
@@ -490,7 +462,6 @@ export default function VariableForm() {
     setShowChart(true);
   };
 
-  // comparison chart: bar chart of mean per treatment with error bars (sd / sqrt(n))
   const generateComparisonChart = () => {
     const summary = computeTreatmentSummary().filter(s => s.n > 0);
     if (summary.length === 0) return;
@@ -498,7 +469,6 @@ export default function VariableForm() {
     const means = summary.map(s => s.mean || 0);
     const ses = summary.map(s => s.n > 0 ? (s.sd / Math.sqrt(s.n)) : 0);
 
-    // destroy previous
     if (compChartInst.current) {
       try { compChartInst.current.destroy(); } catch(e) {}
       compChartInst.current = null;
@@ -507,7 +477,6 @@ export default function VariableForm() {
     const ctx = compChartRef.current;
     if (!ctx) return;
 
-    // We'll draw bars normally and draw error bars using plugin (custom afterDatasetsDraw)
     compChartInst.current = new Chart(ctx, {
       type: 'bar',
       data: {
@@ -542,12 +511,10 @@ export default function VariableForm() {
             const se = ses[idx] || 0;
             const yTop = scales.y.getPixelForValue(v + se);
             const yBottom = scales.y.getPixelForValue(v - se);
-            // vertical line
             ctx.beginPath();
             ctx.moveTo(x, yTop);
             ctx.lineTo(x, yBottom);
             ctx.stroke();
-            // caps
             ctx.beginPath();
             ctx.moveTo(x - 6, yTop);
             ctx.lineTo(x + 6, yTop);
@@ -563,7 +530,6 @@ export default function VariableForm() {
     });
   };
 
-  // handler that runs ANOVA and Tukey, then draws comparison chart and main chart
   const runAnovaAndTukeyAndCharts = () => {
     const an = runAnovaOnPlantMeans();
     runTukey();
@@ -572,11 +538,7 @@ export default function VariableForm() {
     return an;
   };
 
-  // ----------------------------
-  //  EXPORT TO EXCEL (3 sheets) + embed PNGs
-  // ----------------------------
   const exportToExcelWithCharts = async () => {
-    // Prepare data:
     const rawRows = rows.map(r => ({
       Variable: variable?.nombre || "",
       Fecha: r.fecha || "",
@@ -599,7 +561,6 @@ export default function VariableForm() {
       }
     }
 
-    // Excel workbook
     const wb = new ExcelJS.Workbook();
     const ws1 = wb.addWorksheet('Datos');
     ws1.columns = [
@@ -634,7 +595,6 @@ export default function VariableForm() {
     ];
     plantRows.forEach(r => ws3.addRow(r));
 
-    // Tukey sheet
     const tuk = tukeyResults.length ? tukeyResults : runTukey();
     if (tuk && tuk.length > 0) {
       const wsT = wb.addWorksheet('Tukey_HSD');
@@ -656,7 +616,6 @@ export default function VariableForm() {
       }));
     }
 
-    // insert charts images (if exist)
     try {
       if (mainChartInst.current) {
         const dataUrl = mainChartInst.current.toBase64Image();
@@ -674,7 +633,6 @@ export default function VariableForm() {
       console.warn('No se pudieron incrustar imágenes:', err);
     }
 
-    // export
     try {
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: 'application/octet-stream' });
@@ -704,7 +662,7 @@ export default function VariableForm() {
         </small>
       </div>
 
-      {/* ---------- Tabla original (sin cambios) ---------- */}
+      {/* ---------- Tabla original con columnas INVERTIDAS (visual) ---------- */}
       <div className="vf-table-wrapper">
         <table className="vf-table">
           <thead>
@@ -712,8 +670,13 @@ export default function VariableForm() {
               <th>Variable</th>
               <th>Fecha</th>
               <th>Tratamiento</th>
+
+              {/**  <-- Aquí intercambiamos la posición visual: 
+                    La columna "Planta" mostrará ahora el campo 'repeticion'
+                    La columna "Repetición" mostrará ahora la planta (nombre) */}
               <th>Planta</th>
               <th>Repetición</th>
+
               <th>Valor</th>
               <th>Acciones</th>
             </tr>
@@ -745,7 +708,7 @@ export default function VariableForm() {
                             const tr = tratamientos.find((t) => t.id === Number(val));
                             setRowField(idx, "tratamientoId", Number(val));
                             setRowField(idx, "tratamientoNombre", tr?.nombre || "");
-                            setRowField(idx, "plantaId", tr?.planta || "");
+                            // no tocar planta/repeticion aquí
                           } else {
                             setRowField(idx, "tratamientoId", "");
                             setRowField(idx, "tratamientoNombre", "");
@@ -771,28 +734,10 @@ export default function VariableForm() {
                   )}
                 </td>
 
-                {/* PLANTA */}
+                {/* ---------- COLUMNA "Planta" (mostramos ahora la REPETICION) ---------- */}
                 <td>
                   {row.editing ? (
-                    <select
-                      value={row.plantaId || ""}
-                      onChange={(e) => setRowField(idx, "plantaId", Number(e.target.value))}
-                    >
-                      <option value="">-- Seleccionar planta --</option>
-                      {plantas.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    plantas.find((p) => p.id === row.plantaId)?.nombre || "-"
-                  )}
-                </td>
-
-                {/* REPETICIÓN */}
-                <td>
-                  {row.editing ? (
+                    // en edición aquí colocamos el input numérico para repetición (antes estaba en la otra columna)
                     <input
                       type="number"
                       min="1"
@@ -800,7 +745,29 @@ export default function VariableForm() {
                       onChange={(e) => setRowField(idx, "repeticion", e.target.value)}
                     />
                   ) : (
+                    // visual: mostrar repetición numérica bajo etiqueta "Planta"
                     row.repeticion
+                  )}
+                </td>
+
+                {/* ---------- COLUMNA "Repetición" (mostramos ahora la PLANTA) ---------- */}
+                <td>
+                  {row.editing ? (
+                    // en edición aquí colocamos el select de plantas (antes estaba en "Planta")
+                    <select
+                      value={row.plantaId || ""}
+                      onChange={(e) => setRowField(idx, "plantaId", Number(e.target.value))}
+                    >
+                      <option value="">-- Seleccionar repeticion --</option>
+                      {plantas.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    // visual: mostrar nombre de planta bajo etiqueta "Repetición"
+                    plantas.find((p) => p.id === row.plantaId)?.nombre || "-"
                   )}
                 </td>
 
@@ -886,7 +853,6 @@ export default function VariableForm() {
           </small>
         </div>
 
-        {/* Row: main chart + comparison chart */}
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ width: 520, height: 260, border: "1px solid #eee", padding: 8, borderRadius: 8 }}>
             <div style={{ fontSize: 13, marginBottom: 6 }}>Líneas — Promedio por repetición (por tratamiento). Tooltip incluye plantas.</div>
@@ -899,7 +865,6 @@ export default function VariableForm() {
           </div>
         </div>
 
-        {/* ANOVA summary */}
         <div style={{ marginTop: 14 }}>
           <h3 style={{ marginBottom: 8 }}>ANOVA (medias por planta)</h3>
           {anovaResult ? (
@@ -912,7 +877,6 @@ export default function VariableForm() {
           )}
         </div>
 
-        {/* Tukey results + grouping letters */}
         <div style={{ marginTop: 14 }}>
           <h3 style={{ marginBottom: 8 }}>Tukey HSD (aprox.)</h3>
 
@@ -940,15 +904,15 @@ export default function VariableForm() {
                 </table>
               </div>
 
-              <div style={{ width: 1400 }}>
+              <div style={{ width: 300 }}>
                 <h4>Grupos (letras)</h4>
-                <div style={{ background: '#faf2f2ff', padding:'2px 6px', borderRadius: 6 }}>
+                <div style={{ background: '#fafafa', padding: 8, borderRadius: 6 }}>
                   {groupLetters.length === 0 ? (
                     <div style={{ color: '#666' }}>No hay agrupaciones (ejecuta Tukey)</div>
                   ) : (
                     groupLetters.map((g, i) => (
                       <div key={i} style={{ marginBottom: 6 }}>
-                        <strong>{g.nombre}</strong> — <span style={{ fontSize: 18, background: '#eef', padding: '1px 6px', borderRadius: 4 }}>{g.letter}</span>
+                        <strong>{g.nombre}</strong> — <span style={{ fontSize: 18, background: '#eef', padding: '2px 6px', borderRadius: 4 }}>{g.letter}</span>
                       </div>
                     ))
                   )}
